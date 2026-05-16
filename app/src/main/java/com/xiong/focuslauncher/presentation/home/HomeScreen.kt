@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.*
@@ -99,10 +100,13 @@ fun HomeScreen(
                 }
 
                 if (searchQuery.isBlank() && letterIndexMap.isNotEmpty()) {
+                    val hasPinnedApps = apps.any { it.isPinned }
                     AlphabetScrollBar(
                         letters = letterIndexMap.keys.sorted(),
                         modifier = Modifier.align(Alignment.CenterEnd),
                         onSettingsClick = onNavigateToSettings,
+                        hasPinnedApps = hasPinnedApps,
+                        onPinnedSectionClick = { coroutineScope.launch { listState.scrollToItem(0) } },
                         onLetterSelected = { letter ->
                             val index = letterIndexMap[letter] ?: return@AlphabetScrollBar
                             coroutineScope.launch { listState.scrollToItem(index) }
@@ -136,7 +140,9 @@ private fun AlphabetScrollBar(
     letters: List<Char>,
     onLetterSelected: (Char) -> Unit,
     onSettingsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasPinnedApps: Boolean = false,
+    onPinnedSectionClick: () -> Unit = {},
 ) {
     var activeLetter by remember { mutableStateOf<Char?>(null) }
     var activeLetterFraction by remember { mutableStateOf(0f) }
@@ -145,6 +151,20 @@ private fun AlphabetScrollBar(
         modifier = modifier.fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        if (hasPinnedApps) {
+            IconButton(
+                onClick = onPinnedSectionClick,
+                modifier = Modifier.size(28.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = "Pinned apps",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+
         Box(modifier = Modifier.weight(1f)) {
             // Letter strip
             Box(
